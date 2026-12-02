@@ -12,9 +12,13 @@
 //
 // Export:  openscad -D 'teil="haube"' -o stl/haube.stl gehaeuse.scad
 //          openscad -D 'teil="wandplatte"' -o stl/wandplatte.stl gehaeuse.scad
+//          openscad -D 'teil="tischfuss"' -o stl/tischfuss.stl gehaeuse.scad
+//
+// Wand oder Tisch: Die Haube ist dieselbe, hinten kommt entweder die
+// Wandplatte oder der Tischfuß hinein.
 
 /* [Ausgabe] */
-teil = "vorschau"; // [vorschau, geschlossen, explosion, haube, wandplatte]
+teil = "vorschau"; // [vorschau, geschlossen, explosion, tisch, haube, wandplatte, tischfuss]
 
 /* [Gehäuse] */
 H = 32;            // Höhe
@@ -54,6 +58,12 @@ antenne_l = 13;            // steht senkrecht neben dem OLED
 /* [BME280] */
 bme = [10.5, 13];          // hochkant
 bme_abstand = 7;           // Abstand Platine ↔ Wandplatte
+
+/* [Tischfuß] */
+tisch_winkel = 20;   // Neigung nach hinten
+tisch_hub = 8;       // Abstand Unterkante Gehäuse ↔ Tisch (Zuluft, Kabel)
+tisch_hinten = 22;   // Fußtiefe hinter dem Gehäuse
+fuss_dicke = 2.5;    // Stärke der Bodenplatte
 
 /* [Kabel] */
 kabel_b = 4.5;             // Breite des Kabelaustritts unten
@@ -168,7 +178,7 @@ module senkloch(x, y) {
   translate([x, y, platte - 1.7]) cylinder(d1 = 3.4, d2 = 6.8, h = 1.71);
 }
 
-module wandplatte() {
+module wandplatte(loecher = true) {
   pw = W - 2 * wand - 2 * spiel;
   ph = H - 2 * wand - 2 * spiel;
   schraube = [esp_x0 + esp[0] / 2, H / 2];
@@ -184,8 +194,36 @@ module wandplatte() {
       for (y = [wand + spiel - 0.5, H - wand - spiel], x = [W * 0.45, W * 0.8])
         translate([x - 3, y, 0.5]) cube([6, 0.5, platte - 0.5]);
     }
-    senkloch(schraube[0], schraube[1]);
-    senkloch(wand + sensor_b / 2, wand + 4.2);
+    if (loecher) {
+      senkloch(schraube[0], schraube[1]);
+      senkloch(wand + sensor_b / 2, wand + 4.2);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tischfuß: ersetzt die Wandplatte. Koordinaten hier: y = oben, Tisch bei y = 0.
+
+// legt das Gehäuse geneigt auf den Fuß
+module tisch_lage() {
+  translate([0, tisch_hub, 0]) rotate([-tisch_winkel, 0, 0]) children();
+}
+
+module tischfuss() {
+  vorn = D * cos(tisch_winkel) + 3;
+  difference() {
+    union() {
+      tisch_lage() wandplatte(loecher = false);
+      // Bodenplatte unter dem ganzen Gerät
+      translate([3, 0, -tisch_hinten]) cube([W - 6, fuss_dicke, tisch_hinten + vorn]);
+      // Stütze hinten: verbindet Rückseite der Platte mit der Bodenplatte
+      hull() {
+        translate([8, 0, -tisch_hinten]) cube([W - 16, fuss_dicke, tisch_hinten - 6]);
+        tisch_lage() translate([8, 2, -4]) cube([W - 16, 20, 4]);
+      }
+    }
+    // Kabeltunnel nach hinten
+    translate([kabel_x - 3, fuss_dicke - 0.01, -tisch_hinten - 1]) cube([6, 5, tisch_hinten + 3]);
   }
 }
 
@@ -215,6 +253,18 @@ if (teil == "haube") {
   translate([0, H, D]) rotate([180, 0, 0]) haube();
 } else if (teil == "wandplatte") {
   wandplatte();
+} else if (teil == "tischfuss") {
+  // Druckorientierung: Bodenplatte unten
+  rotate([90, 0, 0]) tischfuss();
+} else if (teil == "tisch") {
+  // gedreht, damit z wie in der OpenSCAD-Ansicht nach oben zeigt
+  rotate([90, 0, 0]) {
+    color("#D8D3CA") tischfuss();
+    tisch_lage() {
+      color("#05080B") translate([fenster_mitte[0] - 13, fenster_mitte[1] - 7, front_z - 0.6]) cube([26, 14, 0.5]);
+      color("#EEEBE5") haube();
+    }
+  }
 } else if (teil == "geschlossen") {
   color("#D8D3CA") wandplatte();
   color("#05080B") translate([fenster_mitte[0] - 13, fenster_mitte[1] - 7, front_z - 0.6]) cube([26, 14, 0.5]);

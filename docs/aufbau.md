@@ -80,4 +80,4 @@ Sketch [`vrt240f_sniffer.ino`](../firmware/vrt240f_sniffer/vrt240f_sniffer.ino) 
 
 ## Gehäuse
 
-Für den verlöteten Endaufbau nach dem Prototyp: Wandgehäuse im Querformat mit 80 × 32 × 18 mm, Sensorkammer links, thermisch vom ESP32 getrennt. Entwurf, OpenSCAD-Modell und STL-Dateien in [`enclosure/`](../enclosure/).
+Für den verlöteten Endaufbau nach dem Prototyp: Gehäuse im Querformat mit 80 × 32 × 18 mm, wahlweise mit Wandplatte oder Tischfuß, Sensorkammer links, thermisch vom ESP32 getrennt. Entwurf, OpenSCAD-Modell und STL-Dateien in [`enclosure/`](../enclosure/).

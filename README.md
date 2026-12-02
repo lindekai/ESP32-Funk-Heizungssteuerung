@@ -128,7 +128,7 @@ Befehle wie `f 868.28` (Frequenz) oder `bw 200` (Bandbreite) stellen den Empfän
 - [ ] **Phase 3 – Senden:** „Heizung an/aus“ replizieren und am Empfänger testen
 - [ ] **Phase 4 – Regelung:** Temperatursensor, Sollwert, Hysterese
 - [ ] **Phase 5 – Smart Home:** HomeSpan, der ESP32 erscheint direkt als HomeKit-Thermostat
-- [ ] **Phase 6 – Gehäuse:** Wandgehäuse 80 × 32 × 18 mm mit getrennter Sensorkammer ([Entwurf](enclosure/))
+- [ ] **Phase 6 – Gehäuse:** Gehäuse 80 × 32 × 18 mm für Wand oder Tisch, mit getrennter Sensorkammer ([Entwurf](enclosure/))
 
 ## Protokollanalyse
 
