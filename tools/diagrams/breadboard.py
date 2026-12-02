@@ -7,7 +7,7 @@ mit der 3V3-Stiftleiste in Reihe b und mit der anderen in Reihe j. Vor der
 nach ESP32-DevKitC V4, um 90° gedreht (USB links, Antenne rechts).
 """
 
-from theme import THEMES, write
+from theme import THEMES, firmware_pins, write
 
 P = 18  # Lochraster in px
 COLS = 46
@@ -17,6 +17,7 @@ BOARD_W = COLS * P + 40
 RAIL_TOP = (20, 20 + P)          # +, −
 ROWS_A_E = [70 + i * P for i in range(5)]
 ROWS_F_J = [ROWS_A_E[-1] + 3 * P + i * P for i in range(5)]
+ROWS = dict(zip("abcdefghij", ROWS_A_E + ROWS_F_J))
 RAIL_BOT = (ROWS_F_J[-1] + 34, ROWS_F_J[-1] + 34 + P)
 BOARD_H = RAIL_BOT[1] + 20
 
@@ -29,7 +30,14 @@ TOP_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26",
             "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"]
 BOT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18",
             "19", "GND", "21", "RX", "TX", "22", "23", "GND"]
-USED = {"13", "GND", "14", "27", "26", "25", "33", "32", "35", "3V3"}  # hervorgehoben
+ESP_COLS = len(TOP_PINS)
+
+# Signal am Modul -> GPIO am DevKit, aus firmware/vrt240f_sniffer/config.h
+FW = firmware_pins()
+CC_SIGNALS = ["GDO0", "CSN", "SCK", "MOSI", "MISO", "GDO2"]
+CC_GPIO = {s: FW[f"CC1101_{s}"] for s in CC_SIGNALS}
+I2C_GPIO = {s: FW[f"I2C_{s}"] for s in ("SDA", "SCL")}
+USED = {"3V3", "GND", *CC_GPIO.values(), *I2C_GPIO.values()}  # hervorgehoben
 
 SCL_BUS, SDA_BUS = 38, 40  # freie Spalten als I²C-Verteiler
 
@@ -46,10 +54,6 @@ def col_x(c):
 
 def hole(row_y, c):
     return col_x(c), BOARD_Y + row_y
-
-
-def row(letter):
-    return (ROWS_A_E + ROWS_F_J)["abcdefghij".index(letter)]
 
 
 def breadboard(o, c):
@@ -70,19 +74,19 @@ def breadboard(o, c):
         holes += [(col_x(cc), by + ry) for cc in range(COLS)]
     o.append(f'<g fill="{c["bbHole"]}">' + "".join(
         f'<rect x="{x - 3.5:.1f}" y="{y - 3.5:.1f}" width="7" height="7" rx="1.5"/>' for x, y in holes) + "</g>")
-    for i, ry in enumerate(ROWS_A_E + ROWS_F_J):
-        o.append(f'<text x="{X0 + 10}" y="{by + ry + 4}" class="r" fill="{c["bbText"]}">{"abcdefghij"[i]}</text>')
+    for letter, ry in ROWS.items():
+        o.append(f'<text x="{X0 + 10}" y="{by + ry + 4}" class="r" fill="{c["bbText"]}">{letter}</text>')
     # freie Reihe a hervorheben
-    ya = by + row("a")
-    o.append(f'<rect x="{col_x(ESP_COL0) - P / 2}" y="{ya - P / 2}" width="{19 * P}" height="{P}" rx="4" '
+    ya = by + ROWS["a"]
+    o.append(f'<rect x="{col_x(ESP_COL0) - P / 2}" y="{ya - P / 2}" width="{ESP_COLS * P}" height="{P}" rx="4" '
              f'fill="none" stroke="{c["heat"]}" stroke-width="1.5" stroke-dasharray="4 3"/>')
 
 
 def esp32(o, c):
-    top_y = BOARD_Y + row("b")
-    bot_y = BOARD_Y + row("j")
+    top_y = BOARD_Y + ROWS["b"]
+    bot_y = BOARD_Y + ROWS["j"]
     x1 = col_x(ESP_COL0) - P * 1.9
-    x2 = col_x(ESP_COL0 + 18) + P * 1.6
+    x2 = col_x(ESP_COL0 + ESP_COLS - 1) + P * 1.6
     o.append(f'<rect x="{x1:.1f}" y="{top_y - 8}" width="{x2 - x1:.1f}" height="{bot_y - top_y + 16}" rx="8" '
              f'fill="#1D2329" stroke="#0B0E11" stroke-width="2"/>')
     mid = (top_y + bot_y) / 2
@@ -170,45 +174,41 @@ def render(c):
     esp32(o, c)
 
     cc = module(o, c, 120, 112, 270, 76, "CC1101 868 MHz", "Pinfolge laut Aufdruck prüfen!",
-                ["GND", "VCC", "GDO0", "CSN", "SCK", "MOSI", "MISO", "GDO2"], "cc")
+                ["GND", "VCC", *CC_SIGNALS], "cc")
     oled = module(o, c, 560, 100, 150, 88, "OLED 0,96″", "SSD1306 · I²C 0x3C",
                   ["GND", "VCC", "SCL", "SDA"], "oled")
     sens = module(o, c, 860, 112, 150, 76, "Temperatursensor", "SHT31 / BME280",
                   ["VCC", "GND", "SCL", "SDA"], "sens")
 
-    pin = lambda name: hole(row("a"), ESP_COL0 + TOP_PINS.index(name))
+    pin = lambda name: hole(ROWS["a"], ESP_COL0 + TOP_PINS.index(name))
     plus = lambda col: hole(RAIL_TOP[0], col)
     minus = lambda col: hole(RAIL_TOP[1], col)
     gnd = c["wireGnd"]
 
     # Versorgung: 3V3 und GND aus Reihe a auf die oberen Schienen
-    wire(o, pin("3V3"), plus(ESP_COL0 + 18), WIRE["3V3"])
-    wire(o, pin("GND"), minus(ESP_COL0 + 5), gnd)
+    wire(o, pin("3V3"), plus(ESP_COL0 + TOP_PINS.index("3V3")), WIRE["3V3"])
+    wire(o, pin("GND"), minus(ESP_COL0 + TOP_PINS.index("GND")), gnd)
 
-    # I²C-Verteiler: SDA (33) und SCL (32) flach über Reihe a auf zwei freie
-    # Spalten zwischen OLED und Sensor; OLED zweigt in Reihe b nach links ab,
+    # I²C-Verteiler: SDA und SCL flach über Reihe a auf zwei freie Spalten
+    # zwischen OLED und Sensor; OLED zweigt in Reihe b nach links ab,
     # der Sensor in Reihe e nach rechts
-    wire(o, pin("33"), hole(row("a"), SDA_BUS), WIRE["SDA"], lift=30)
-    wire(o, pin("32"), hole(row("a"), SCL_BUS), WIRE["SCL"], lift=16)
+    wire(o, pin(I2C_GPIO["SDA"]), hole(ROWS["a"], SDA_BUS), WIRE["SDA"], lift=30)
+    wire(o, pin(I2C_GPIO["SCL"]), hole(ROWS["a"], SCL_BUS), WIRE["SCL"], lift=16)
 
     # CC1101: Pinfolge am DevKit = Pinfolge am Modul
     wire(o, minus(2), cc["GND"], gnd)
     wire(o, plus(4), cc["VCC"], WIRE["3V3"])
-    wire(o, pin("13"), cc["GDO0"], WIRE["GDO0"])
-    wire(o, pin("14"), cc["CSN"], WIRE["CSN"])
-    wire(o, pin("27"), cc["SCK"], WIRE["SCK"])
-    wire(o, pin("26"), cc["MOSI"], WIRE["MOSI"])
-    wire(o, pin("25"), cc["MISO"], WIRE["MISO"])
-    wire(o, pin("35"), cc["GDO2"], WIRE["GDO2"], dashed=True)
+    for sig in CC_SIGNALS:
+        wire(o, pin(CC_GPIO[sig]), cc[sig], WIRE[sig], dashed=sig == "GDO2")
 
     wire(o, minus(28), oled["GND"], gnd)
     wire(o, plus(29), oled["VCC"], WIRE["3V3"])
-    wire(o, hole(row("b"), SCL_BUS), oled["SCL"], WIRE["SCL"], straight=True)
-    wire(o, hole(row("b"), SDA_BUS), oled["SDA"], WIRE["SDA"], straight=True)
+    wire(o, hole(ROWS["b"], SCL_BUS), oled["SCL"], WIRE["SCL"], straight=True)
+    wire(o, hole(ROWS["b"], SDA_BUS), oled["SDA"], WIRE["SDA"], straight=True)
     wire(o, plus(44), sens["VCC"], WIRE["3V3"])
     wire(o, minus(45), sens["GND"], gnd)
-    wire(o, hole(row("e"), SCL_BUS), sens["SCL"], WIRE["SCL"], straight=True)
-    wire(o, hole(row("e"), SDA_BUS), sens["SDA"], WIRE["SDA"], straight=True)
+    wire(o, hole(ROWS["e"], SCL_BUS), sens["SCL"], WIRE["SCL"], straight=True)
+    wire(o, hole(ROWS["e"], SDA_BUS), sens["SDA"], WIRE["SDA"], straight=True)
 
     ly = H - 34
     x = X0

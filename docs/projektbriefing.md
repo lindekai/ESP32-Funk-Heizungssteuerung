@@ -47,7 +47,7 @@ Breadboard: Ein Breadboard reicht. Das DevKit ist so breit, dass nur auf einer S
 
 &#91;embedded content: Schalt- und Breadboard-Plan · ESP32, CC1101, OLED, Sensor\]
 
-Auf dem Breadboard: ESP32 mittig über zwei Boards, 3V3 und GND auf die Schienen, CC1101 rechts daneben, OLED und Sensor teilen sich die beiden I²C-Leitungen.
+OLED und Sensor teilen sich die beiden I²C-Leitungen.
 
 ## Software-Architektur
 

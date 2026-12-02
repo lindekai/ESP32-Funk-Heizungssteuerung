@@ -40,7 +40,7 @@ void IRAM_ATTR onGdo0Edge() {
 
   const size_t next = (ringHead + 1) & (kRingSize - 1);
   if (next == ringTail) {
-    ringOverflows = ringOverflows + 1;
+    ringOverflows = ringOverflows + 1;  // ++ auf volatile ist in C++20 veraltet
     return;
   }
   ring[ringHead] = {duration, endedLevel};

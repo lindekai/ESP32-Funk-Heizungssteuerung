@@ -6,6 +6,7 @@ on:
 
 env:
   ESP32_CORE: esp32:esp32@3.3.12
+  ARDUINO_LIBS: U8g2@2.36.19 SmartRC-CC1101-Driver-Lib@3.0.2
   ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
 jobs:
@@ -23,16 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: arduino/setup-arduino-cli@v2
-      - uses: actions/cache@v6
+      - id: cache
+        uses: actions/cache@v6
         with:
           path: |
             ~/.arduino15
+            !~/.arduino15/staging
             ~/Arduino/libraries
-          key: arduino-${{ runner.os }}-${{ env.ESP32_CORE }}
+            ~/.cache/arduino
+          key: arduino-${{ runner.os }}-${{ env.ESP32_CORE }}-${{ env.ARDUINO_LIBS }}
       - name: ESP32-Boardpaket und Bibliotheken installieren
+        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           arduino-cli core update-index --additional-urls "$ESP32_INDEX"
           arduino-cli core install "$ESP32_CORE" --additional-urls "$ESP32_INDEX"
-          arduino-cli lib install "U8g2@2.36.19" "SmartRC-CC1101-Driver-Lib@3.0.2"
+          arduino-cli lib install $ARDUINO_LIBS
       - name: Kompilieren
         run: arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all firmware/vrt240f_sniffer

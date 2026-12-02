@@ -1,8 +1,20 @@
 """Gemeinsame Farben für alle Grafiken in docs/assets/."""
 
 import pathlib
+import re
 
-ASSETS = pathlib.Path(__file__).resolve().parents[2] / "docs" / "assets"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "docs" / "assets"
+CONFIG_H = ROOT / "firmware" / "vrt240f_sniffer" / "config.h"
+
+
+def firmware_pins() -> dict[str, str]:
+    """Pinbelegung aus config.h, z. B. {"CC1101_GDO0": "13", "I2C_SDA": "33"}.
+
+    Die Grafiken lesen die Pins von dort, damit ein Pinwechsel in der
+    Firmware nur an einer Stelle passiert."""
+    text = CONFIG_H.read_text(encoding="utf-8")
+    return dict(re.findall(r"constexpr uint8_t PIN_(\w+) = (\d+);", text))
 
 THEMES = {
     "light": {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt docs/assets/schaltplan-{light,dark}.svg (logischer Verdrahtungsplan)."""
 
-from theme import THEMES, write
+from theme import THEMES, firmware_pins, write
 
 W, H = 1000, 560
 
@@ -32,8 +32,9 @@ def render(c):
     a('<text x="500" y="112" text-anchor="middle" class="m" style="fill:#d7efe6">WROOM-32 · 38 Pins</text>')
 
     # CC1101 rechts
-    cc = [("VCC", "3V3"), ("GND", "GND"), ("GDO0", "G13"), ("CSN", "G14"), ("SCK", "G27"),
-          ("MOSI", "G26"), ("MISO", "G25"), ("GDO2", "G35")]
+    fw = firmware_pins()
+    cc = [("VCC", "3V3"), ("GND", "GND")] + [
+        (sig, f"G{fw['CC1101_' + sig]}") for sig in ("GDO0", "CSN", "SCK", "MOSI", "MISO", "GDO2")]
     a('<rect class="box" x="760" y="110" width="190" height="350" rx="10"/>')
     a('<text x="855" y="140" text-anchor="middle" class="t">CC1101</text>'
       '<text x="855" y="158" text-anchor="middle" class="m">868 MHz · nur 3,3 V!</text>')
@@ -49,7 +50,7 @@ def render(c):
 
     # I²C-Module links über gemeinsame Busleitungen
     esp_y = {"VCC": 230, "GND": 270, "SCL": 310, "SDA": 350}
-    for lab, sig in (("3V3", "VCC"), ("GND", "GND"), ("G32", "SCL"), ("G33", "SDA")):
+    for lab, sig in (("3V3", "VCC"), ("GND", "GND"), (f"G{fw['I2C_SCL']}", "SCL"), (f"G{fw['I2C_SDA']}", "SDA")):
         a(f'<text x="392" y="{esp_y[sig] + 4}" class="p" style="fill:#fff">{lab}</text>')
     bus_x = {"VCC": 280, "GND": 300, "SCL": 320, "SDA": 340}
     spans = {k: [v, v] for k, v in esp_y.items()}
