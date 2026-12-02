@@ -23,7 +23,7 @@
 Eine Vaillant-Therme von 1994 mit nachgerüstetem Funkthermostat VRT 240f bekommt einen smarten Gesprächspartner. Ein ESP32 mit CC1101-Funkmodul lernt das 868-MHz-Protokoll des Thermostats, misst selbst die Raumtemperatur und schaltet die Heizung. Am Ende erscheint das Gerät als Thermostat in Apple Home – ohne Cloud, ohne MQTT.
 
 > [!NOTE]
-> **Status: Phase 1 – Sniffer.** Firmware und Decoder sind fertig und getestet. Der Mitschnitt am echten VRT 240f folgt, sobald das CC1101-Modul da ist.
+> **Status: Phase 1 – Sniffer.** Firmware und Decoder sind fertig und getestet. Alle Module sind da, als Nächstes wird der Prototyp auf dem Breadboard aufgebaut und der echte VRT 240f mitgeschnitten.
 
 <!-- Foto/Rendering des fertigen Geräts folgt mit Phase 6 (Gehäuse) -->
 
@@ -51,9 +51,9 @@ Eine Vaillant-Therme von 1994 mit nachgerüstetem Funkthermostat VRT 240f bekomm
 | Bauteil | Details | Bezug |
 | --- | --- | --- |
 | ESP32-DevKit | ESP32-WROOM-32, 38 Pins, Micro-USB | z. B. AZ-Delivery, Berrybase, Amazon |
-| CC1101-Modul | **868-MHz-Variante** mit Antenne, 2,54-mm-Raster | z. B. Amazon, eBay, AliExpress („CC1101 868MHz“) |
+| CC1101-Modul | **868-MHz-Variante** mit Spiralantenne, Stiftleiste selbst einlöten | z. B. Amazon, eBay, AliExpress („CC1101 868MHz“) |
 | OLED 0,96″ | 128×64, SSD1306, I²C (0x3C) | z. B. AZ-Delivery, Berrybase |
-| Temperatursensor | SHT31 oder BME280, I²C (noch offen) | z. B. Adafruit, Berrybase |
+| Temperatursensor | BME280, I²C | z. B. Adafruit, Berrybase |
 | Netzteil | USB, 5 V / ≥ 1 A | – |
 | Aufbau | 1 Breadboard (830 Punkte), Dupont-Kabel | – |
 
@@ -127,8 +127,8 @@ Befehle wie `f 868.28` (Frequenz) oder `bw 200` (Bandbreite) stellen den Empfän
 - [ ] **Phase 2 – Protokollanalyse:** Modulation, Datenrate, Rahmenaufbau, Adresse ([Notizen](docs/protokoll.md))
 - [ ] **Phase 3 – Senden:** „Heizung an/aus“ replizieren und am Empfänger testen
 - [ ] **Phase 4 – Regelung:** Temperatursensor, Sollwert, Hysterese
-- [ ] **Phase 5 – Smart Home:** HomeSpan (direkt HomeKit) oder HTTP + Homebridge
-- [ ] **Phase 6 – Gehäuse:** 3D-Druck, belüftete Sensorkammer, Aussparungen für OLED und USB
+- [ ] **Phase 5 – Smart Home:** HomeSpan, der ESP32 erscheint direkt als HomeKit-Thermostat
+- [ ] **Phase 6 – Gehäuse:** Wandgehäuse 34 × 80 × 18 mm mit getrennter Sensorkammer ([Entwurf](enclosure/))
 
 ## Protokollanalyse
 

@@ -16,11 +16,11 @@ Ein eigenes, smartes Funkgerät auf Basis eines ESP32, das mit dem vorhandenen F
 ## Hardware
 
 - Mikrocontroller: ESP32-DevKit (ESP32-WROOM-32, 38 Pins, Stiftleisten bereits verlötet, Micro-USB)
-- Display: 0,96" OLED, 128x64, SSD1306, I²C, Adresse 0x3C (auf der Platine als 0x78 beschriftet), Stiftleiste vorhanden
-- Funkmodul: CC1101, 868-MHz-Variante, 2,54-mm-Raster (muss noch gekauft werden)
-- Temperatursensor: I²C, z. B. SHT31 oder BME280 (noch festzulegen)
+- Display: 0,96" OLED, 128x64, SSD1306, I²C, Adresse 0x3C (auf der Platine als 0x78 beschriftet), Stiftleiste vorhanden, Pinfolge GND VCC SCL SDA. Vorhanden als Reserve: 0,91" (128x32) und 0,66" (64x48)
+- Funkmodul: CC1101, 868-MHz-Variante mit Spiralantenne (vorhanden, Stiftleiste und Antenne selbst einlöten)
+- Temperatursensor: BME280, I²C (vorhanden)
 - Stromversorgung: USB-Netzteil (Dauerbetrieb). LiPo-Puffer nur als spätere Ausbaustufe.
-- Aufbau: Breadboard und Dupont-Kabel für den Test, Stecker bleiben auch im Gehäuse
+- Aufbau: Breadboard und Dupont-Kabel für den Prototyp; im Gehäuse werden die Module direkt verlötet
 
 ## Pinbelegung (Vorschlag)
 
@@ -54,7 +54,7 @@ OLED und Sensor teilen sich die beiden I²C-Leitungen.
 - Framework: Arduino IDE
 - CC1101: SmartRC-CC1101-Driver-Lib oder RadioLib
 - Display: U8g2 (128x64-SSD1306)
-- Smart-Home-Anbindung ohne MQTT, eine der beiden Varianten (Entscheidung offen):
+- Smart-Home-Anbindung ohne MQTT. Entschieden: Variante A (HomeSpan), damit das Thermostat auch ohne Raspberry Pi oder NAS bedienbar bleibt:
   - A: HomeSpan, der ESP32 erscheint direkt als HomeKit-Thermostat in Apple Home
   - B: HTTP-Schnittstelle am ESP32 und Homebridge-Plugin (z. B. homebridge-web-thermostat) auf dem Raspberry Pi
 - Vorhandenes Setup: Homebridge auf Raspberry Pi, Apple TV als Home-Zentrale, Steuerung über Apple Home
@@ -65,19 +65,15 @@ OLED und Sensor teilen sich die beiden I²C-Leitungen.
 2. Protokollanalyse: Modulation, Datenrate, Paketaufbau und Adresse bestimmen, mit dem 340f-Decoding vergleichen
 3. Senden: Befehle "Heizung an" und "Heizung aus" replizieren und am Empfänger testen
 4. Regelung: Temperatursensor, Sollwert, Hysterese
-5. Smart Home: HomeSpan oder Homebridge-Anbindung
-6. Gehäuse: 3D-Druck, eigene belüftete Sensorkammer unten, thermisch getrennt vom ESP32, Aussparungen für OLED und USB, Platz für Dupont-Stecker
+5. Smart Home: HomeSpan (ESP32 direkt als HomeKit-Thermostat)
+6. Gehäuse: Wandgehäuse für den verlöteten Endaufbau, 34 x 80 x 18 mm, eigene belüftete Sensorkammer unten, thermisch getrennt vom ESP32 (Entwurf in `enclosure/`)
 
 ## Einkaufsliste
 
-- 1x CC1101-Modul 868 MHz mit Antenne, 2,54-mm-Raster
-- 1x Temperatursensor I²C (SHT31 oder BME280)
-- USB-Netzteil und Kabel
+Alle Teile sind geliefert (Stand Dezember 2026). Für den Endaufbau kommen dazu: dünnes USB-Kabel zum Anlöten, zwei Schrauben 3 mm mit Dübeln, Filament (PETG oder PLA).
 
 ## Offene Punkte
 
-- HomeSpan oder Homebridge-HTTP
-- Sensortyp
 - Modulation und Paketformat des VRT 240f
 
 ## GitHub-Repo

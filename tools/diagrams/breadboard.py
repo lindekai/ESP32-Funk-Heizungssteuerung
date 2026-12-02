@@ -177,7 +177,7 @@ def render(c):
                 ["GND", "VCC", *CC_SIGNALS], "cc")
     oled = module(o, c, 560, 100, 150, 88, "OLED 0,96″", "SSD1306 · I²C 0x3C",
                   ["GND", "VCC", "SCL", "SDA"], "oled")
-    sens = module(o, c, 860, 112, 150, 76, "Temperatursensor", "SHT31 / BME280",
+    sens = module(o, c, 860, 112, 150, 76, "Temperatursensor", "BME280",
                   ["VCC", "GND", "SCL", "SDA"], "sens")
 
     pin = lambda name: hole(ROWS["a"], ESP_COL0 + TOP_PINS.index(name))

@@ -158,7 +158,7 @@
 <rect x="860" y="112" width="150" height="76" rx="8" fill="#3B2F7A" stroke="#0B0E11" stroke-width="1.5"/>
 <rect x="924.0" y="128" width="22" height="22" rx="2" fill="#15191E"/>
 <text x="860" y="88" class="mt">Temperatursensor</text>
-<text x="860" y="104" class="ms">SHT31 / BME280</text>
+<text x="860" y="104" class="ms">BME280</text>
 <text x="890.0" y="178" text-anchor="middle" class="pin" fill="#E9EDF1">VCC</text>
 <rect x="886.0" y="184" width="8" height="8" rx="1" fill="#D9B44A"/>
 <text x="920.0" y="178" text-anchor="middle" class="pin" fill="#E9EDF1">GND</text>

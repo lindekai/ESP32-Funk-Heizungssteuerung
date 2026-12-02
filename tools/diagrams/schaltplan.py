@@ -55,7 +55,7 @@ def render(c):
     bus_x = {"VCC": 280, "GND": 300, "SCL": 320, "SDA": 340}
     spans = {k: [v, v] for k, v in esp_y.items()}
     for name, sub, top in (("OLED 0,96″", "SSD1306 · I²C 0x3C", 70),
-                           ("Temperatursensor", "SHT31 / BME280 · I²C", 320)):
+                           ("Temperatursensor", "BME280 · I²C", 320)):
         a(f'<rect class="box" x="50" y="{top}" width="190" height="170" rx="10"/>')
         a(f'<text x="64" y="{top + 28}" class="t">{name}</text><text x="64" y="{top + 46}" class="m">{sub}</text>')
         for i, sig in enumerate(("VCC", "GND", "SCL", "SDA")):

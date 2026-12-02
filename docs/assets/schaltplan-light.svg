@@ -61,7 +61,7 @@
 <text x="226" y="222" text-anchor="end" class="p">SDA</text>
 <path class="w" stroke="#1F9D74" d="M240 218 H340"/><circle cx="340" cy="218" r="4" fill="#1F9D74"/>
 <rect class="box" x="50" y="320" width="190" height="170" rx="10"/>
-<text x="64" y="348" class="t">Temperatursensor</text><text x="64" y="366" class="m">SHT31 / BME280 · I²C</text>
+<text x="64" y="348" class="t">Temperatursensor</text><text x="64" y="366" class="m">BME280 · I²C</text>
 <text x="226" y="400" text-anchor="end" class="p">VCC</text>
 <path class="w" stroke="#E4572E" d="M240 396 H280"/><circle cx="280" cy="396" r="4" fill="#E4572E"/>
 <text x="226" y="424" text-anchor="end" class="p">GND</text>
