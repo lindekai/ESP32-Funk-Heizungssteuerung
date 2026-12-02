@@ -4,32 +4,34 @@ Wandgehäuse für den **verlöteten Endaufbau** – erst bauen, wenn der Prototy
 
 <img alt="Gehäuse geschlossen" src="bilder/gehaeuse.png" width="420"> <img alt="Explosionsansicht" src="bilder/explosion.png" width="420">
 
-**Außenmaße: 34 × 80 × 18 mm** (B × H × T), hochkant an der Wand, an der Stelle des alten VRT 240f.
+**Außenmaße: 80 × 32 × 18 mm** (B × H × T), quer an der Wand, an der Stelle des alten VRT 240f.
 
 ## Idee
 
-Auf dem Breadboard brauchen Dupont-Stecker und Kabelbögen viel Platz. Im Endaufbau werden die Module direkt verdrahtet. Dann rückt alles auf **zwei Ebenen** zusammen, und die Grundfläche des ESP32 bestimmt die Größe:
+Auf dem Breadboard brauchen Dupont-Stecker und Kabelbögen viel Platz. Im Endaufbau werden die Module direkt verdrahtet. Dann rückt alles auf **zwei Ebenen** zusammen. Der ESP32 liegt quer, seine Breite von 28 mm bestimmt die Höhe des Gehäuses:
 
-| Ebene | Inhalt |
+| Bereich | Inhalt |
 | --- | --- |
-| hinten | ESP32-DevKit auf einer Auflage, Stiftleisten auf ~3 mm gekürzt, Drähte direkt angelötet |
-| vorn | OLED oben hinter dem Fenster, darunter der CC1101, darunter quer die Spiralantenne |
-| unten, abgetrennt | BME280 in einer eigenen Sensorkammer |
+| Hauptkammer, hinten | ESP32-DevKit quer auf zwei Auflagen, USB-Ende links, WROOM-Modul rechts. Stiftleisten auf ~3 mm gekürzt, Drähte direkt angelötet |
+| Hauptkammer, vorn | von links: Spiralantenne (senkrecht), OLED hinter dem Fenster, CC1101 |
+| Sensorkammer, links | BME280 hochkant, eigene Lüftungsschlitze |
 
-<img alt="Innenansicht" src="bilder/innen.png" width="300">
+<img alt="Innenansicht" src="bilder/innen.png" width="560">
+
+Rechts neben dem CC1101 bleiben etwa 6 mm frei. Dort sitzt die WLAN-Antenne des WROOM-Moduls, die so nicht verdeckt wird.
 
 ## Thermische Trennung
 
 Der ESP32 erwärmt sich im WLAN-Betrieb spürbar, der BME280 zusätzlich ein wenig selbst. Deshalb:
 
-- **Sensorkammer unten**, abgetrennt durch eine **Doppelwand mit 2 mm Luftspalt**. Warme Luft steigt nach oben, also vom Sensor weg.
-- **Zwei getrennte Luftwege:** Die Hauptkammer saugt seitlich unten an und gibt die Wärme oben ab. Die Sensorkammer saugt Raumluft von unten an und gibt sie vorn und links ab.
+- **Sensorkammer links**, abgetrennt durch eine **Doppelwand mit 2 mm Luftspalt**. Das warme WROOM-Modul liegt am anderen Ende.
+- **Zwei getrennte Luftwege:** Die Hauptkammer saugt unten an und gibt die Wärme oben direkt über dem WROOM-Modul ab. Die Sensorkammer saugt Raumluft von unten an und gibt sie links und vorn ab.
 - Die vier Sensorleitungen gehen durch eine kleine Aussparung in der Doppelwand. Diese **mit Heißkleber abdichten**, sonst zieht warme Luft in die Sensorkammer.
 - Ein kleiner Rest-Offset bleibt trotzdem. Er wird mit einem Offset in der Firmware korrigiert (kommt mit Phase 4).
 
 ## Stromversorgung
 
-Die Micro-USB-Buchse des ESP32 ist im Gehäuse nicht zugänglich. Updates kommen später per WLAN (OTA). Die Versorgung läuft über ein dünnes USB-Kabel, dessen Adern direkt an **5V** und **GND** des DevKits gelötet werden. Das Kabel läuft in einem geschlossenen Kanal rechts durch die Sensorkammer und tritt unten aus.
+Die Micro-USB-Buchse des ESP32 ist im Gehäuse nicht zugänglich. Updates kommen später per WLAN (OTA). Die Versorgung läuft über ein dünnes USB-Kabel, dessen Adern direkt an **5V** und **GND** des DevKits gelötet werden (beide am USB-Ende). Das Kabel tritt unten links aus der Hauptkammer aus; die Aussparung ist zur Wand hin offen.
 
 ## Teile
 
@@ -46,7 +48,7 @@ openscad -D 'teil="haube"' -o stl/haube.stl gehaeuse.scad
 openscad -D 'teil="wandplatte"' -o stl/wandplatte.stl gehaeuse.scad
 ```
 
-Weitere Ansichten: `teil="vorschau"` (Bauteile sichtbar), `"geschlossen"`, `"explosion"`.
+Weitere Ansichten: `teil="vorschau"` (Bauteile sichtbar), `"geschlossen"`, `"explosion"`. Die Breite ergibt sich aus den Modulmaßen; OpenSCAD gibt die Außenmaße beim Rendern aus.
 
 **Druck:** PETG oder PLA, 0,2 mm Schicht, keine Stützen nötig (Haube mit der Front nach unten). Kein Metall und keine metallhaltigen Filamente, sie dämpfen 868 MHz.
 
@@ -56,18 +58,18 @@ Die Modulmaße sind Richtwerte. Mit dem Messschieber prüfen und oben im Modell 
 
 | Parameter | Richtwert | Was messen |
 | --- | --- | --- |
-| `esp` | 28 × 55 | Platine des DevKits |
+| `esp` | 55 × 28 | Platine des DevKits |
 | `oled`, `oled_loecher` | 27,3 × 27,8 / 23,3 × 23,8 | Platine und Abstand der Befestigungslöcher |
 | `oled_aktiv_oben` | 12,5 | Oberkante Modul bis Mitte des leuchtenden Bereichs |
 | `oled_glas` | 2,4 | Höhe des Glases über der Platine |
 | `cc`, `cc_dicke` | 17 × 20, 2,2 | CC1101-Platine samt Bauteilen |
 | `antenne_d`, `antenne_l` | 5,5 / 13 | Spiralantenne ohne geraden Draht |
-| `bme` | 13 × 10,5 | BME280-Platine |
+| `bme` | 10,5 × 13 | BME280-Platine (hochkant) |
 
 Die Asserts im Modell melden, wenn die Bauteile nicht mehr in das Gehäuse passen.
 
 ## Noch offen
 
-- **Antenne:** Sie liegt 4 mm vor der Masse des ESP32. Das kann die Reichweite etwas mindern. Nach dem Einbau mit dem Sniffer prüfen, ob der RSSI deutlich schlechter ist als auf dem Breadboard.
+- **Antenne:** Die Spiralantenne liegt 4 mm vor der Masse des ESP32. Das kann die Reichweite etwas mindern. Nach dem Einbau mit dem Sniffer prüfen, ob der RSSI deutlich schlechter ist als auf dem Breadboard.
 - **Taster:** Bisher gibt es keinen, bedient wird über Apple Home. Ein kleiner Taster an der Unterseite (Display wecken) ließe sich ergänzen.
-- **Noch kleiner:** Mit einem kleineren Board (z. B. XIAO ESP32-C3, 21 × 17,5 mm) wären etwa 34 × 60 mm drin. Das braucht aber einen anderen Mikrocontroller und eine angepasste Firmware.
+- **Noch kleiner:** Mit einem kleineren Board (z. B. XIAO ESP32-C3, 21 × 17,5 mm) wären etwa 60 × 32 mm drin. Das braucht aber einen anderen Mikrocontroller und eine angepasste Firmware.

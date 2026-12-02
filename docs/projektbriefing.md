@@ -66,7 +66,7 @@ OLED und Sensor teilen sich die beiden I²C-Leitungen.
 3. Senden: Befehle "Heizung an" und "Heizung aus" replizieren und am Empfänger testen
 4. Regelung: Temperatursensor, Sollwert, Hysterese
 5. Smart Home: HomeSpan (ESP32 direkt als HomeKit-Thermostat)
-6. Gehäuse: Wandgehäuse für den verlöteten Endaufbau, 34 x 80 x 18 mm, eigene belüftete Sensorkammer unten, thermisch getrennt vom ESP32 (Entwurf in `enclosure/`)
+6. Gehäuse: Wandgehäuse für den verlöteten Endaufbau, quer, 80 x 32 x 18 mm, eigene belüftete Sensorkammer links, thermisch getrennt vom ESP32 (Entwurf in `enclosure/`)
 
 ## Einkaufsliste
 
