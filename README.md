@@ -25,7 +25,7 @@ Eine Vaillant-Therme von 1994 mit nachgerüstetem Funkthermostat VRT 240f bekomm
 > [!NOTE]
 > **Status: Phase 1 – Sniffer.** Firmware und Decoder sind fertig und getestet. Alle Module sind da, als Nächstes wird der Prototyp auf dem Breadboard aufgebaut und der echte VRT 240f mitgeschnitten.
 
-<!-- Foto/Rendering des fertigen Geräts folgt mit Phase 6 (Gehäuse) -->
+<p align="center"><img alt="Gehäuse-Entwurf (Rendering)" src="enclosure/bilder/gehaeuse.png" width="360"> <img alt="Tischvariante (Rendering)" src="enclosure/bilder/tisch.png" width="300"><br><sub>Gehäuse-Entwurf für Wand oder Tisch, Details unter <a href="enclosure/">enclosure/</a></sub></p>
 
 ## Features
 
